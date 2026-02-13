@@ -1,11 +1,6 @@
+// app/index.js
 import React, { useEffect, useState, useCallback } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import useBLE from '../hooks/useBLE';
 import { useRouter } from 'expo-router';
@@ -27,45 +22,26 @@ export default function Main() {
         setPermissionsDenied(true);
         return;
       }
+
       setPermissionsDenied(false);
-      // Arranca el escaneo nada más abrir si se dieron permisos
       setScanning(true);
-      scanForPeripherals();
-      return () => {
-        stopScan();
-      };
+
+      // Encontrar solo 1
+      scanForPeripherals(() => setScanning(false));
+
+      return () => stopScan();
     })();
   }, []);
 
-  const onPressDevice = useCallback(
-    (device) => {
-      const name =
-        device?.name ||
-        device?.localName ||
-        `Dispositivo ${device?.id?.slice?.(0, 6) || ''}`;
-
-      router.push({
-        pathname: '/[id]',
-        params: { id: device.id, name },
-      });
-    },
-    [router],
-  );
-
-  const renderDevice = ({ item }) => {
-    const title =
-      item?.name || item?.localName || `Dispositivo ${item?.id?.slice?.(0, 6)}`;
-    return (
-      <TouchableOpacity
-        className="bg-white rounded-2xl p-4 mb-3 shadow-sm elevation-2"
-        onPress={() => onPressDevice(item)}
-      >
-        <Text className="text-base font-semibold text-neutral-900">
-          {title}
-        </Text>
-        <Text className="text-xs text-neutral-500 mt-1">{item.id}</Text>
-      </TouchableOpacity>
-    );
+  const onPressDevice = (device) => {
+    const name =
+      device?.name ||
+      device?.localName ||
+      `Dispositivo ${device?.id?.slice?.(0, 6)}`;
+    router.push({
+      pathname: '/[device]',
+      params: { device: device.id, name },
+    });
   };
 
   const handleToggleScan = () => {
@@ -74,9 +50,11 @@ export default function Main() {
       setScanning(false);
     } else {
       setScanning(true);
-      scanForPeripherals();
+      scanForPeripherals(() => setScanning(false));
     }
   };
+
+  const foundDevice = allDevices[0] || null;
 
   return (
     <Screen>
@@ -85,44 +63,59 @@ export default function Main() {
         style={{ paddingBottom: insets.bottom || 12 }}
       >
         {permissionsDenied ? (
-          <Text className="text-base text-center mt-6 text-neutral-900">
+          <Text className="mt-6 text-center text-base text-neutral-900">
             No se recibieron los permisos necesarios para escanear dispositivos
           </Text>
         ) : (
           <>
+            {/* Indicador de escaneo */}
             {scanning && (
-              <View className="flex-row items-center gap-2 mb-3">
+              <View className="mb-4 flex-row items-center gap-2">
                 <ActivityIndicator size="small" />
-                <Text className="text-black text-base">
-                  Buscando dispositivos…
+                <Text className="text-base text-black">
+                  Buscando dispositivo…
                 </Text>
               </View>
             )}
 
-            <FlatList
-              data={allDevices}
-              keyExtractor={(d) => d.id}
-              renderItem={renderDevice}
-              contentContainerStyle={{
-                paddingBottom: (insets.bottom || 12) + 64,
-              }}
-              ListEmptyComponent={
-                !scanning ? (
-                  <Text className="text-center text-neutral-600 mt-3">
-                    Todavía no se han encontrado dispositivos.
-                  </Text>
-                ) : null
-              }
-            />
+            {/* Tarjeta única del dispositivo */}
+            {foundDevice ? (
+              <TouchableOpacity
+                onPress={() => onPressDevice(foundDevice)}
+                activeOpacity={0.9}
+                className="h-24 mb-10 rounded-2xl border-2 border-enel-blue bg-enel-gray50 p-4 shadow-soft"
+                style={{
+                  marginTop: 80, // << lo baja un poco más
+                }}
+              >
+                <Text className="text-base font-extrabold text-enel-gray900">
+                  {foundDevice.name || foundDevice.localName}
+                </Text>
+                <Text selectable className="mt-1 text-[11px] text-enel-gray700">
+                  {foundDevice.id}
+                </Text>
+              </TouchableOpacity>
+            ) : !scanning ? (
+              <Text className="mt-6 text-center text-neutral-600">
+                No se ha encontrado ningún dispositivo.
+              </Text>
+            ) : null}
 
+            {/* Botón grande inferior */}
             <TouchableOpacity
-              className={`h-12 rounded-xl items-center justify-center mt-2 ${
-                scanning ? 'bg-red-500' : 'bg-green-500'
+              activeOpacity={0.85}
+              className={`h-32 items-center justify-center rounded-xl border border-black ${
+                scanning ? 'bg-enel-red' : 'bg-enel-green'
               }`}
-              style={{ marginBottom: insets.bottom || 12 }}
+              style={{
+                marginTop: 40,
+                marginBottom: insets.bottom || 12,
+                shadowColor: 'transparent',
+                elevation: 0,
+              }}
               onPress={handleToggleScan}
             >
-              <Text className="text-white font-bold">
+              <Text className="text-lg font-extrabold tracking-[0.3px] text-white">
                 {scanning ? 'Parar de escanear' : 'Escanear de nuevo'}
               </Text>
             </TouchableOpacity>

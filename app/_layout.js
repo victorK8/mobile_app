@@ -1,12 +1,14 @@
+// app/_layout.js
 import { Stack } from 'expo-router';
 import { View, Image } from 'react-native';
+import React from 'react';
 
 function HeaderTitle() {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <View className="flex-1 items-center justify-center bg-white">
       <Image
-        source={require('../assets/Circe-color.png')}
-        style={{ width: 70, height: 70, marginRight: 8, resizeMode: 'contain' }}
+        source={require('../assets/Enel-logo.png')}
+        style={{ width: 120, height: 120, resizeMode: 'contain', marginTop: 5 }}
       />
     </View>
   );
@@ -16,17 +18,21 @@ export default function Layout() {
   return (
     <Stack
       screenOptions={{
-        title: 'PMMA App',
+        title: '',
         headerTintColor: 'black',
-        headerRight: (props) => <HeaderTitle {...props} />,
-        headerBackground: () => (
-          <View style={{ flex: 1 }}>
-            <View style={{ flex: 1, backgroundColor: 'rgba(34,197,94,0.5)' }} />
-            <View
-              style={{ height: 3, backgroundColor: 'rgba(34,197,94,0.4)' }}
-            />
-          </View>
-        ),
+        headerTitle: () => <HeaderTitle />,
+        headerStyle: {
+          backgroundColor: '#fff',
+          // Android
+          elevation: 0,
+          // iOS
+          shadowOpacity: 0,
+          // Ambos (border bottom)
+          borderBottomWidth: 0,
+        },
+        // iOS moderno
+        headerShadowVisible: false,
+        headerTitleStyle: { fontWeight: '800', letterSpacing: 0.2 },
       }}
     />
   );
