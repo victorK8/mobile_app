@@ -339,6 +339,7 @@ export default function MeasuresScreen() {
 
   const isValidReading = (res) => {
     if (!res) return false;
+    console.log("READ: " + res);
     return res.timestamp && res.timestamp !== 0;
   };
 
@@ -346,7 +347,6 @@ export default function MeasuresScreen() {
     if (idx == null) return null;
     const item = items6B.find((i) => i.index === idx);
     if (!item) return null;
-
     try {
       await writeAca(id, item.bytes);
       await new Promise((r) => setTimeout(r, 150));
@@ -371,7 +371,6 @@ export default function MeasuresScreen() {
     if (readingLock.current) return;
     if (!password) return;
     readingLock.current = true;
-
     setAutoRefreshing(true);
     refreshLocation();
     const res = await performFullRead(selectedIndex, password);

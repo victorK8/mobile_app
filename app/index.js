@@ -15,6 +15,7 @@ export default function Main() {
   const [permissionsDenied, setPermissionsDenied] = useState(false);
   const [scanning, setScanning] = useState(false);
 
+
   useEffect(() => {
     (async () => {
       const granted = await requestPermissions();

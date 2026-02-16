@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "ENEL",
-    "slug": "ENEL",
+    "slug": "enelapp",
     "version": "1.0.10",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -18,7 +18,8 @@
       "infoPlist": {
         "NSBluetoothAlwaysUsageDescription": "La app necesita Bluetooth para escanear y conectar con dispositivos cercanos.",
         "NSLocationWhenInUseUsageDescription": "La app necesita acceder a tu ubicación para mostrar las coordenadas del dispositivo."
-      }
+      },
+      "bundleIdentifier": "com.egimeno.ENEL"
     },
     "android": {
       "adaptiveIcon": {
@@ -54,8 +55,9 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "58e70706-36de-4c3a-81d7-bf71e49aee7b"
+        "projectId": "9a3ea229-151d-4e08-9df5-f8eff6d9632b"
       }
-    }
+    },
+    "owner": "vmalumbres"
   }
 }

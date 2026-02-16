@@ -431,30 +431,30 @@ function useBLE() {
         : null;
 
       const isTriphase = (triphaseBytes?.[0] ?? 0) === 1;
-      // console.log(
-      //   'triphase raw',
-      //   triphaseBytes ? bytesToHex(triphaseBytes) : 'null',
-      //   '->',
-      //   triphaseBytes?.[0] ?? null,
-      //   '->',
-      //   isTriphase,
-      // );
-      // console.log(
-      //   'volts',
-      //   u16(v),
-      //   'cosphi',
-      //   u16(cos),
-      //   'watts',
-      //   u16(w),
-      //   u16(a),
-      //   'amps',
-      //   u16(eimp),
-      //   'eimp',
-      //   u16(eexp),
-      //   'eexp',
-      //   u32(t),
-      //   'timestamp',
-      // );
+      console.log(
+         'triphase raw',
+         triphaseBytes ? bytesToHex(triphaseBytes) : 'null',
+         '->',
+         triphaseBytes?.[0] ?? null,
+         '->',
+         isTriphase,
+       );
+      console.log(
+         'volts',
+         u16(v),
+         'cosphi',
+         u16(cos),
+         'watts',
+         u16(w),
+         u16(a),
+         'amps',
+         u16(eimp),
+         'eimp',
+         u16(eexp),
+         'eexp',
+         u32(t),
+         'timestamp',
+      );
       const ampsValue = a ? s16(a) / 10 : null;
       const wattsValue = w ? u16(w) / 1000 : 0;
       const wattsNegValue = wNeg ? u16(wNeg) / 1000 : 0;
