@@ -697,7 +697,7 @@ export default function MeasuresScreen() {
                       className="text-xs font-bold"
                       style={{ color: data.relayOn ? '#15803d' : '#b91c1c' }}
                     >
-                      {`Relé ${data.relayOn ? 'activado' : 'desactivado'}`}
+                      {`Relé ${data.relayOn ? 'abierto' : 'cerrado'}`}
                     </Text>
                   ) : null}
                   {data.tamperOn != null ? (
