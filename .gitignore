@@ -15,4 +15,6 @@ ios/Pods/
 *.jks
 *.p12
 .DS_Store
+ios
+android
 EOF

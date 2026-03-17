@@ -48,28 +48,28 @@ const latLonToUTM = (lat, lon) => {
     a *
     ((1 - e2 / 4 - (3 * e2 * e2) / 64 - (5 * e2 * e2 * e2) / 256) * latRad -
       ((3 * e2) / 8 + (3 * e2 * e2) / 32 + (45 * e2 * e2 * e2) / 1024) *
-        Math.sin(2 * latRad) +
+      Math.sin(2 * latRad) +
       ((15 * e2 * e2) / 256 + (45 * e2 * e2 * e2) / 1024) *
-        Math.sin(4 * latRad) -
+      Math.sin(4 * latRad) -
       ((35 * e2 * e2 * e2) / 3072) * Math.sin(6 * latRad));
 
   const easting =
     k0 *
-      N *
-      (A +
-        ((1 - T + C) * Math.pow(A, 3)) / 6 +
-        ((5 - 18 * T + T * T + 72 * C - 58 * ep2) * Math.pow(A, 5)) / 120) +
+    N *
+    (A +
+      ((1 - T + C) * Math.pow(A, 3)) / 6 +
+      ((5 - 18 * T + T * T + 72 * C - 58 * ep2) * Math.pow(A, 5)) / 120) +
     500000.0;
 
   let northing =
     k0 *
     (M +
       N *
-        tanLat *
-        ((A * A) / 2 +
-          ((5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4)) / 24 +
-          ((61 - 58 * T + T * T + 600 * C - 330 * ep2) * Math.pow(A, 6)) /
-            720));
+      tanLat *
+      ((A * A) / 2 +
+        ((5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4)) / 24 +
+        ((61 - 58 * T + T * T + 600 * C - 330 * ep2) * Math.pow(A, 6)) /
+        720));
 
   if (lat < 0) northing += 10000000.0;
 
@@ -203,7 +203,7 @@ const BatteryIndicator = ({ level = 0 }) => {
 };
 
 export default function MeasuresScreen() {
-  const { device: id, index, pwd } = useLocalSearchParams();
+  const { device: id, index, pwd, authSource } = useLocalSearchParams();
   const router = useRouter();
   const {
     readSizeAndListItems,
@@ -216,6 +216,7 @@ export default function MeasuresScreen() {
   const selectedIndex =
     index != null && Number.isFinite(Number(index)) ? Number(index) : null;
   const password = Array.isArray(pwd) ? pwd[0] : pwd;
+  const source = Array.isArray(authSource) ? authSource[0] : authSource;
 
   const [loadingItems, setLoadingItems] = useState(true);
   const [items6B, setItems6B] = useState([]);
@@ -224,6 +225,7 @@ export default function MeasuresScreen() {
   const [refreshCountdown, setRefreshCountdown] = useState(30);
   const [hasInitialRead, setHasInitialRead] = useState(false);
   const [initialReadDone, setInitialReadDone] = useState(false);
+  const [authError, setAuthError] = useState('');
   const [batteryLevel, setBatteryLevel] = useState(null);
   const [locationStatus, setLocationStatus] = useState('unknown');
   const [location, setLocation] = useState(null);
@@ -242,13 +244,13 @@ export default function MeasuresScreen() {
   const locationCoords = location?.coords;
   const locationInfo =
     locationStatus === 'granted' &&
-    locationCoords?.latitude != null &&
-    locationCoords?.longitude != null
+      locationCoords?.latitude != null &&
+      locationCoords?.longitude != null
       ? {
-          latitude: locationCoords.latitude,
-          longitude: locationCoords.longitude,
-          utm: latLonToUTM(locationCoords.latitude, locationCoords.longitude),
-        }
+        latitude: locationCoords.latitude,
+        longitude: locationCoords.longitude,
+        utm: latLonToUTM(locationCoords.latitude, locationCoords.longitude),
+      }
       : null;
 
   const locationStatusText =
@@ -339,7 +341,6 @@ export default function MeasuresScreen() {
 
   const isValidReading = (res) => {
     if (!res) return false;
-    console.log("READ: " + res);
     return res.timestamp && res.timestamp !== 0;
   };
 
@@ -347,6 +348,7 @@ export default function MeasuresScreen() {
     if (idx == null) return null;
     const item = items6B.find((i) => i.index === idx);
     if (!item) return null;
+
     try {
       await writeAca(id, item.bytes);
       await new Promise((r) => setTimeout(r, 150));
@@ -371,7 +373,9 @@ export default function MeasuresScreen() {
     if (readingLock.current) return;
     if (!password) return;
     readingLock.current = true;
+
     setAutoRefreshing(true);
+    setAuthError('');
     refreshLocation();
     const res = await performFullRead(selectedIndex, password);
     if (res) {
@@ -390,11 +394,18 @@ export default function MeasuresScreen() {
     (async () => {
       if (readingLock.current) return;
       readingLock.current = true;
+      setAuthError('');
 
       const res = await performFullRead(selectedIndex, password);
       if (res) {
         setData(res);
         setHasInitialRead(true);
+      } else {
+        setAuthError(
+          source === 'csv'
+            ? 'La contraseña importada desde el CSV no es correcta para este contador.'
+            : 'No se han podido obtener las medidas. Revisa la contraseña del contador.',
+        );
       }
       setInitialReadDone(true);
 
@@ -506,6 +517,9 @@ export default function MeasuresScreen() {
                   Última actualización
                 </Text>
                 <ActivityIndicator size="small" style={{ marginTop: 4 }} />
+                <Text className="mt-2 text-xs text-enel-gray500">
+                  Relé / Tamper
+                </Text>
               </View>
               <View style={{ flex: 1 }}>
                 <Text
@@ -677,6 +691,24 @@ export default function MeasuresScreen() {
                 >
                   {new Date(data.timestamp * 1000).toLocaleTimeString()}
                 </Text>
+                <View style={{ marginTop: 1 }}>
+                  {data.relayOn != null ? (
+                    <Text
+                      className="text-xs font-bold"
+                      style={{ color: data.relayOn ? '#15803d' : '#b91c1c' }}
+                    >
+                      {`Relé ${data.relayOn ? 'activado' : 'desactivado'}`}
+                    </Text>
+                  ) : null}
+                  {data.tamperOn != null ? (
+                    <Text
+                      className="text-xs font-bold"
+                      style={{ color: data.tamperOn ? '#15803d' : '#b91c1c' }}
+                    >
+                      {`Carcasa ${data.tamperOn ? 'puesta' : 'quitada'}`}
+                    </Text>
+                  ) : null}
+                </View>
               </View>
               <View style={{ flex: 1 }}>
                 <Text
@@ -925,8 +957,8 @@ export default function MeasuresScreen() {
           </>
         ) : (
           <View className="mt-8 items-center">
-            <Text className="text-base text-enel-gray700">
-              No se han podido obtener las medidas.
+            <Text className="text-base text-enel-gray700 text-center">
+              {authError || 'No se han podido obtener las medidas.'}
             </Text>
             <TouchableOpacity
               onPress={refreshData}

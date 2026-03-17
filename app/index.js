@@ -15,7 +15,6 @@ export default function Main() {
   const [permissionsDenied, setPermissionsDenied] = useState(false);
   const [scanning, setScanning] = useState(false);
 
-
   useEffect(() => {
     (async () => {
       const granted = await requestPermissions();
@@ -105,9 +104,8 @@ export default function Main() {
             {/* Botón grande inferior */}
             <TouchableOpacity
               activeOpacity={0.85}
-              className={`h-32 items-center justify-center rounded-xl border border-black ${
-                scanning ? 'bg-enel-red' : 'bg-enel-green'
-              }`}
+              className={`h-32 items-center justify-center rounded-xl border border-black ${scanning ? 'bg-enel-red' : 'bg-enel-green'
+                }`}
               style={{
                 marginTop: 40,
                 marginBottom: insets.bottom || 12,

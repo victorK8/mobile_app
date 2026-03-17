@@ -38,6 +38,8 @@ const TRIPHASE_UUID = fmt128('000000128e2245419d4c21edae82ed19');
 const WATTS_NEG_UUID = fmt128('000000138e2245419d4c21edae82ed19');
 const SERIAL_UUID = fmt128('000000148e2245419d4c21edae82ed19');
 const FW_UUID = fmt128('000000158e2245419d4c21edae82ed19');
+const RELAY_UUID = fmt128('000000168e2245419d4c21edae82ed19');
+const TAMPER_UUID = fmt128('000000178e2245419d4c21edae82ed19');
 
 // --- utils ---
 const b64ToBytes = (b64) => {
@@ -112,6 +114,8 @@ const MOCK_BLE = {
   battery: new Uint8Array([0x00, 0x64]), // 100
   serial: asciiToBytes('SERIE-00012345'),
   fw: null,
+  relay: null,
+  tamper: null,
 };
 
 function useBLE() {
@@ -129,6 +133,8 @@ function useBLE() {
   const getMockData = () => {
     const serialNumber = MOCK_BLE.serial ? bytesToAscii(MOCK_BLE.serial) : null;
     const fwVersion = MOCK_BLE.fw ? bytesToAscii(MOCK_BLE.fw) : null;
+    const relayOn = bytesToAscii(MOCK_BLE.relay) === '1';
+    const tamperOn = bytesToAscii(MOCK_BLE.tamper) === '1';
     const isTriphase = (MOCK_BLE.triphase?.[0] ?? 0) === 1;
     const ampsValue = MOCK_BLE.amps ? s16(MOCK_BLE.amps) / 10 : null;
     const wattsValue = MOCK_BLE.watts ? u16(MOCK_BLE.watts) / 1000 : 0;
@@ -174,6 +180,8 @@ function useBLE() {
       battery: MOCK_BLE.battery ? u16(MOCK_BLE.battery) : null,
       serialNumber,
       fwVersion,
+      relayOn,
+      tamperOn,
     };
   };
 
@@ -217,7 +225,7 @@ function useBLE() {
   const stopScan = () => {
     try {
       bleManager.stopDeviceScan();
-    } catch {}
+    } catch { }
   };
 
   const scanForPeripherals = (onFound) => {
@@ -258,7 +266,7 @@ function useBLE() {
             return existing;
           }
         }
-      } catch {}
+      } catch { }
 
       console.log('Conectando a', deviceId);
 
@@ -422,8 +430,12 @@ function useBLE() {
       const batteryBytes = await readBytes(BATTERY_UUID);
       const serialBytes = await readBytes(SERIAL_UUID);
       const fwBytes = await readBytes(FW_UUID);
+      const relayBytes = await readBytes(RELAY_UUID);
+      const tamperBytes = await readBytes(TAMPER_UUID);
       const serialNumber = serialBytes ? bytesToAscii(serialBytes) : null;
       const fwVersion = fwBytes ? bytesToAscii(fwBytes) : null;
+      const relayOn = relayBytes ? bytesToAscii(relayBytes) === '1' : null;
+      const tamperOn = tamperBytes ? bytesToAscii(tamperBytes) === '1' : null;
       const batteryValue = batteryBytes
         ? batteryBytes.length === 1
           ? batteryBytes[0]
@@ -431,30 +443,30 @@ function useBLE() {
         : null;
 
       const isTriphase = (triphaseBytes?.[0] ?? 0) === 1;
-      console.log(
-         'triphase raw',
-         triphaseBytes ? bytesToHex(triphaseBytes) : 'null',
-         '->',
-         triphaseBytes?.[0] ?? null,
-         '->',
-         isTriphase,
-       );
-      console.log(
-         'volts',
-         u16(v),
-         'cosphi',
-         u16(cos),
-         'watts',
-         u16(w),
-         u16(a),
-         'amps',
-         u16(eimp),
-         'eimp',
-         u16(eexp),
-         'eexp',
-         u32(t),
-         'timestamp',
-      );
+      // console.log(
+      //   'triphase raw',
+      //   triphaseBytes ? bytesToHex(triphaseBytes) : 'null',
+      //   '->',
+      //   triphaseBytes?.[0] ?? null,
+      //   '->',
+      //   isTriphase,
+      // );
+      // console.log(
+      //   'volts',
+      //   u16(v),
+      //   'cosphi',
+      //   u16(cos),
+      //   'watts',
+      //   u16(w),
+      //   u16(a),
+      //   'amps',
+      //   u16(eimp),
+      //   'eimp',
+      //   u16(eexp),
+      //   'eexp',
+      //   u32(t),
+      //   'timestamp',
+      // );
       const ampsValue = a ? s16(a) / 10 : null;
       const wattsValue = w ? u16(w) / 1000 : 0;
       const wattsNegValue = wNeg ? u16(wNeg) / 1000 : 0;
@@ -503,6 +515,8 @@ function useBLE() {
         battery: batteryValue,
         serialNumber,
         fwVersion,
+        relayOn,
+        tamperOn,
       };
     } catch (e) {
       console.log('Error en readData:', e);
@@ -521,6 +535,8 @@ function useBLE() {
         battery: null,
         serialNumber: null,
         fwVersion: null,
+        relayOn: null,
+        tamperOn: null,
       };
     }
   };
