@@ -695,7 +695,7 @@ export default function MeasuresScreen() {
                   {data.relayOn != null ? (
                     <Text
                       className="text-xs font-bold"
-                      style={{ color: data.relayOn ? '#15803d' : '#b91c1c' }}
+                      style={{ color: data.relayOn ? '#000000ff' : '#000000ff' }}
                     >
                       {`Relé ${data.relayOn ? 'abierto' : 'cerrado'}`}
                     </Text>
@@ -703,9 +703,9 @@ export default function MeasuresScreen() {
                   {data.tamperOn != null ? (
                     <Text
                       className="text-xs font-bold"
-                      style={{ color: data.tamperOn ? '#15803d' : '#b91c1c' }}
+                      style={{ color: data.tamperOn ? '#000000ff' : '#000000ff' }}
                     >
-                      {`Carcasa ${data.tamperOn ? 'puesta' : 'quitada'}`}
+                      {`Carcasa ${data.tamperOn ? 'quitada' : 'puesta'}`}
                     </Text>
                   ) : null}
                 </View>

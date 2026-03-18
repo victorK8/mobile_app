@@ -85,6 +85,19 @@ const bytesToAscii = (u8) => {
   return out.trim();
 };
 
+const bytesToFlag = (u8) => {
+  if (!u8?.length) return null;
+
+  const first = u8[0];
+  if (first === 0 || first === 1) return first === 1;
+
+  const ascii = bytesToAscii(u8);
+  if (ascii === '0') return false;
+  if (ascii === '1') return true;
+
+  return null;
+};
+
 const asciiToBytes = (str) =>
   new Uint8Array(Array.from(str).map((ch) => ch.charCodeAt(0) & 0xff));
 
@@ -133,8 +146,8 @@ function useBLE() {
   const getMockData = () => {
     const serialNumber = MOCK_BLE.serial ? bytesToAscii(MOCK_BLE.serial) : null;
     const fwVersion = MOCK_BLE.fw ? bytesToAscii(MOCK_BLE.fw) : null;
-    const relayOn = bytesToAscii(MOCK_BLE.relay) === '1';
-    const tamperOn = bytesToAscii(MOCK_BLE.tamper) === '1';
+    const relayOn = bytesToFlag(MOCK_BLE.relay);
+    const tamperOn = bytesToFlag(MOCK_BLE.tamper);
     const isTriphase = (MOCK_BLE.triphase?.[0] ?? 0) === 1;
     const ampsValue = MOCK_BLE.amps ? s16(MOCK_BLE.amps) / 10 : null;
     const wattsValue = MOCK_BLE.watts ? u16(MOCK_BLE.watts) / 1000 : 0;
@@ -434,8 +447,8 @@ function useBLE() {
       const tamperBytes = await readBytes(TAMPER_UUID);
       const serialNumber = serialBytes ? bytesToAscii(serialBytes) : null;
       const fwVersion = fwBytes ? bytesToAscii(fwBytes) : null;
-      const relayOn = relayBytes ? bytesToAscii(relayBytes) === '1' : null;
-      const tamperOn = tamperBytes ? bytesToAscii(tamperBytes) === '1' : null;
+      const relayOn = bytesToFlag(relayBytes);
+      const tamperOn = bytesToFlag(tamperBytes);
       const batteryValue = batteryBytes
         ? batteryBytes.length === 1
           ? batteryBytes[0]
@@ -443,30 +456,19 @@ function useBLE() {
         : null;
 
       const isTriphase = (triphaseBytes?.[0] ?? 0) === 1;
-      // console.log(
-      //   'triphase raw',
-      //   triphaseBytes ? bytesToHex(triphaseBytes) : 'null',
-      //   '->',
-      //   triphaseBytes?.[0] ?? null,
-      //   '->',
-      //   isTriphase,
-      // );
-      // console.log(
-      //   'volts',
-      //   u16(v),
-      //   'cosphi',
-      //   u16(cos),
-      //   'watts',
-      //   u16(w),
-      //   u16(a),
-      //   'amps',
-      //   u16(eimp),
-      //   'eimp',
-      //   u16(eexp),
-      //   'eexp',
-      //   u32(t),
-      //   'timestamp',
-      // );
+      // Console measures ....>
+      console.log(
+        'volts: ', u16(v), ',',
+        'cosphi: ', u16(cos), ',',
+        'watts: ', u16(w), ',',
+        'amps: ', u16(a), ',',
+        'eimp: ', u16(eimp), ',',
+        'relay: ', relayOn, ',',
+        'tamper: ', tamperOn, ',',
+        'triphasic: ', isTriphase, ',',
+        'stamp: ', u32(t)
+      );
+
       const ampsValue = a ? s16(a) / 10 : null;
       const wattsValue = w ? u16(w) / 1000 : 0;
       const wattsNegValue = wNeg ? u16(wNeg) / 1000 : 0;
